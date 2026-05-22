@@ -1,0 +1,18 @@
+import {
+  AppShell,
+  ShellContent,
+  ShellHeader,
+} from "@/components/shell/app-shell"
+
+export function DashboardShell({
+  children,
+}: Readonly<{
+  children: React.ReactNode
+}>) {
+  return (
+    <AppShell>
+      <ShellHeader title="Dashboard" />
+      <ShellContent>{children}</ShellContent>
+    </AppShell>
+  )
+}
