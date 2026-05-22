@@ -839,3 +839,887 @@ export async function getMorningBriefing(input: {
     },
   }
 }
+
+export type CurveCommodity = "brent" | "wti"
+
+export type CurveCommodityFilter = CurveCommodity | "both"
+
+export type TermStructureTab =
+  | "curves"
+  | "spreads"
+  | "forward-cracks"
+  | "roll-yield"
+  | "heatmap"
+
+export type CurveMode = "absolute" | "normalized"
+
+export type ForwardCrackMode = "absolute" | "gap"
+
+export type HeatmapMode = "price" | "normalized" | "spread"
+
+export type CurveComparisonKey =
+  | "selected"
+  | "weekAgo"
+  | "monthAgo"
+  | "yearAgo"
+
+export type CurveComparisonLine = {
+  key: string
+  label: string
+  commodity: CurveCommodity
+  comparison: CurveComparisonKey
+  date: string
+}
+
+export type CurveComparisonPoint = {
+  tenor: number
+  tenorLabel: string
+} & Record<string, number | string | null>
+
+export type CurveSummary = {
+  commodity: CurveCommodity
+  label: string
+  front: number | null
+  sixMonth: number | null
+  twelveMonth: number | null
+  twelveMinusFront: number | null
+  maxSlope: number | null
+  maxSlopeLabel: string | null
+  state: "contango" | "backwardation" | "flat" | "missing"
+}
+
+export type CurveComparison = {
+  mode: CurveMode
+  lines: CurveComparisonLine[]
+  points: CurveComparisonPoint[]
+  summaries: CurveSummary[]
+}
+
+export type CalendarSpreadSummary = {
+  commodity: CurveCommodity
+  label: string
+  value: number | null
+  state: "contango" | "backwardation" | "flat" | "missing"
+}
+
+export type SpreadSeriesPoint = {
+  date: string
+  brentTwelveMinusFront: number | null
+  wtiTwelveMinusFront: number | null
+}
+
+export type SpreadsAndContango = {
+  signConvention: string
+  series: SpreadSeriesPoint[]
+  calendarSpreads: CalendarSpreadSummary[]
+}
+
+export type ForwardCrackPoint = {
+  date: string
+  spot: number | null
+  forward: number | null
+  gap: number | null
+}
+
+export type ForwardCracks = {
+  crack: CrackId
+  label: string
+  forwardTenor: 6 | 12
+  mode: ForwardCrackMode
+  series: ForwardCrackPoint[]
+  latestSpot: number | null
+  latestForward: number | null
+  latestGap: number | null
+  implication: string
+}
+
+export type RollYieldPoint = {
+  date: string
+  brent: number | null
+  wti: number | null
+  brentAverage: number | null
+  wtiAverage: number | null
+}
+
+export type RollYieldStat = {
+  commodity: CurveCommodity
+  label: string
+  current: number | null
+  average: number | null
+  state: "contango" | "backwardation" | "flat" | "missing"
+}
+
+export type RollYield = {
+  signConvention: string
+  series: RollYieldPoint[]
+  stats: RollYieldStat[]
+  yMin: number
+  yMax: number
+}
+
+export type CurveHeatmapCell = {
+  date: string
+  tenor: number
+  value: number | null
+  rawPrice: number | null
+  missing: boolean
+}
+
+export type CurveHeatmap = {
+  commodity: CurveCommodity
+  mode: HeatmapMode
+  rangeMonths: 6 | 12 | 24
+  columns: string[]
+  tenors: number[]
+  cells: CurveHeatmapCell[]
+  min: number | null
+  max: number | null
+  coveragePct: number
+}
+
+export type TermStructureResponse = {
+  asOfDate: string
+  tab: TermStructureTab
+  commodity: CurveCommodityFilter
+  curveMode: CurveMode
+  forwardCrackMode: ForwardCrackMode
+  heatmapMode: HeatmapMode
+  heatmapRange: 6 | 12 | 24
+  selectedCrack: CrackId
+  forwardTenor: 6 | 12
+  curveComparison: CurveComparison
+  spreads: SpreadsAndContango
+  forwardCracks: ForwardCracks
+  rollYield: RollYield
+  heatmap: CurveHeatmap
+  meta: DashboardMeta
+}
+
+type CurveMarketRow = {
+  date: string
+  commodity: CurveCommodity | "gasoil" | "rbob" | "ulsd"
+  tenor: number
+  price: number | null
+}
+
+const curveTenors = [1, 2, 3, 6, 9, 12, 18, 24, 36] as const
+const spreadTenors = [2, 3, 6, 12] as const
+
+const curveMarketSql = `
+select
+  strftime(cast(date as date), '%Y-%m-%d') as date,
+  'brent' as commodity,
+  cast(tenor as integer) as tenor,
+  SETTLE as price
+from read_parquet($brentPath)
+union all
+select
+  strftime(cast(date as date), '%Y-%m-%d') as date,
+  'wti' as commodity,
+  cast(tenor as integer) as tenor,
+  SETTLE as price
+from read_parquet($wtiPath)
+union all
+select
+  strftime(cast(date as date), '%Y-%m-%d') as date,
+  'gasoil' as commodity,
+  cast(tenor as integer) as tenor,
+  SETTLE / 7.45 as price
+from read_parquet($gasoilPath)
+union all
+select
+  strftime(cast(date as date), '%Y-%m-%d') as date,
+  'rbob' as commodity,
+  cast(tenor as integer) as tenor,
+  SETTLE * 42 as price
+from read_parquet($rbobPath)
+union all
+select
+  strftime(cast(date as date), '%Y-%m-%d') as date,
+  'ulsd' as commodity,
+  cast(tenor as integer) as tenor,
+  SETTLE * 42 as price
+from read_parquet($ulsdPath)
+order by date, commodity, tenor
+`
+
+function termDate(date: string) {
+  return new Date(`${date}T00:00:00.000Z`)
+}
+
+function shiftDate(
+  date: string,
+  shift: { days?: number; months?: number; years?: number }
+) {
+  const next = termDate(date)
+
+  if (shift.years) {
+    next.setUTCFullYear(next.getUTCFullYear() + shift.years)
+  }
+
+  if (shift.months) {
+    next.setUTCMonth(next.getUTCMonth() + shift.months)
+  }
+
+  if (shift.days) {
+    next.setUTCDate(next.getUTCDate() + shift.days)
+  }
+
+  return next.toISOString().slice(0, 10)
+}
+
+function latestDateOnOrBefore(dates: string[], target: string) {
+  const targetDate = target === "latest" ? dates.at(-1) : target
+
+  if (!targetDate) {
+    return null
+  }
+
+  for (let index = dates.length - 1; index >= 0; index -= 1) {
+    if (dates[index] <= targetDate) {
+      return dates[index]
+    }
+  }
+
+  return null
+}
+
+function uniqueSortedDates(rows: CurveMarketRow[], commodity: CurveMarketRow["commodity"]) {
+  return Array.from(
+    new Set(
+      rows
+        .filter((row) => row.commodity === commodity)
+        .map((row) => row.date)
+    )
+  ).sort()
+}
+
+function curveKey(
+  commodity: CurveMarketRow["commodity"],
+  date: string,
+  tenor: number
+) {
+  return `${commodity}:${date}:${tenor}`
+}
+
+function buildCurveValueMap(rows: CurveMarketRow[]) {
+  const map = new Map<string, number | null>()
+
+  rows.forEach((row) => {
+    map.set(curveKey(row.commodity, row.date, row.tenor), toNumber(row.price))
+  })
+
+  return map
+}
+
+function getCurveValue(
+  values: Map<string, number | null>,
+  commodity: CurveMarketRow["commodity"],
+  date: string,
+  tenor: number
+) {
+  return values.get(curveKey(commodity, date, tenor)) ?? null
+}
+
+function curveState(value: number | null): CurveSummary["state"] {
+  if (value == null) {
+    return "missing"
+  }
+
+  if (Math.abs(value) < 0.05) {
+    return "flat"
+  }
+
+  return value > 0 ? "contango" : "backwardation"
+}
+
+function buildComparisonDates(dates: string[], selectedDate: string) {
+  return [
+    {
+      key: "selected" as const,
+      label: "Selected",
+      date: selectedDate,
+    },
+    {
+      key: "weekAgo" as const,
+      label: "1W ago",
+      date: latestDateOnOrBefore(dates, shiftDate(selectedDate, { days: -7 })),
+    },
+    {
+      key: "monthAgo" as const,
+      label: "1M ago",
+      date: latestDateOnOrBefore(
+        dates,
+        shiftDate(selectedDate, { months: -1 })
+      ),
+    },
+    {
+      key: "yearAgo" as const,
+      label: "1Y ago",
+      date: latestDateOnOrBefore(
+        dates,
+        shiftDate(selectedDate, { years: -1 })
+      ),
+    },
+  ].filter(
+    (item): item is { key: CurveComparisonKey; label: string; date: string } =>
+      item.date != null
+  )
+}
+
+function selectedCurveCommodities(commodity: CurveCommodityFilter) {
+  return commodity === "both" ? ["brent", "wti"] as const : [commodity]
+}
+
+function buildCurveSummary({
+  commodity,
+  selectedDate,
+  values,
+}: {
+  commodity: CurveCommodity
+  selectedDate: string
+  values: Map<string, number | null>
+}): CurveSummary {
+  const front = getCurveValue(values, commodity, selectedDate, 1)
+  const sixMonth = getCurveValue(values, commodity, selectedDate, 6)
+  const twelveMonth = getCurveValue(values, commodity, selectedDate, 12)
+  const twelveMinusFront =
+    twelveMonth != null && front != null ? twelveMonth - front : null
+  const adjacentMoves = curveTenors
+    .slice(1)
+    .map((tenor, index) => {
+      const previousTenor = curveTenors[index]
+      const previousValue = getCurveValue(
+        values,
+        commodity,
+        selectedDate,
+        previousTenor
+      )
+      const value = getCurveValue(values, commodity, selectedDate, tenor)
+
+      return {
+        label: `M${previousTenor}-M${tenor}`,
+        value: previousValue != null && value != null ? value - previousValue : null,
+      }
+    })
+    .filter((item): item is { label: string; value: number } => item.value != null)
+  const maxSlope = adjacentMoves.reduce<
+    { label: string; value: number } | null
+  >(
+    (winner, item) =>
+      !winner || Math.abs(item.value) > Math.abs(winner.value)
+        ? item
+        : winner,
+    null
+  )
+
+  return {
+    commodity,
+    label: commodity === "brent" ? "Brent" : "WTI",
+    front,
+    sixMonth,
+    twelveMonth,
+    twelveMinusFront,
+    maxSlope: maxSlope?.value ?? null,
+    maxSlopeLabel: maxSlope?.label ?? null,
+    state: curveState(twelveMinusFront),
+  }
+}
+
+function buildCurveComparison({
+  commodity,
+  mode,
+  rows,
+  selectedDate,
+  values,
+}: {
+  commodity: CurveCommodityFilter
+  mode: CurveMode
+  rows: CurveMarketRow[]
+  selectedDate: string
+  values: Map<string, number | null>
+}): CurveComparison {
+  const dates = uniqueSortedDates(rows, "brent")
+  const comparisons = buildComparisonDates(dates, selectedDate)
+  const commodities = selectedCurveCommodities(commodity)
+  const lines: CurveComparisonLine[] = commodities.flatMap((item) =>
+    comparisons.map((comparison) => ({
+      key: `${item}_${comparison.key}`,
+      label: `${item === "brent" ? "Brent" : "WTI"} ${comparison.label}`,
+      commodity: item,
+      comparison: comparison.key,
+      date: comparison.date,
+    }))
+  )
+  const points = curveTenors.map((tenor) => {
+    const point: CurveComparisonPoint = {
+      tenor,
+      tenorLabel: `M${tenor}`,
+    }
+
+    lines.forEach((line) => {
+      const value = getCurveValue(values, line.commodity, line.date, tenor)
+      const front = getCurveValue(values, line.commodity, line.date, 1)
+
+      point[line.key] =
+        mode === "normalized" && value != null && front != null
+          ? value - front
+          : value
+    })
+
+    return point
+  })
+
+  return {
+    mode,
+    lines,
+    points,
+    summaries: commodities.map((item) =>
+      buildCurveSummary({
+        commodity: item,
+        selectedDate,
+        values,
+      })
+    ),
+  }
+}
+
+function buildSpreadsAndContango({
+  dates,
+  selectedDate,
+  values,
+}: {
+  dates: string[]
+  selectedDate: string
+  values: Map<string, number | null>
+}): SpreadsAndContango {
+  const startDate = shiftDate(selectedDate, { years: -5 })
+  const visibleDates = dates.filter(
+    (date) => date >= startDate && date <= selectedDate
+  )
+  const series = visibleDates.map((date) => {
+    const brentFront = getCurveValue(values, "brent", date, 1)
+    const brentTwelve = getCurveValue(values, "brent", date, 12)
+    const wtiFront = getCurveValue(values, "wti", date, 1)
+    const wtiTwelve = getCurveValue(values, "wti", date, 12)
+
+    return {
+      date,
+      brentTwelveMinusFront:
+        brentTwelve != null && brentFront != null
+          ? brentTwelve - brentFront
+          : null,
+      wtiTwelveMinusFront:
+        wtiTwelve != null && wtiFront != null ? wtiTwelve - wtiFront : null,
+    }
+  })
+  const calendarSpreads = (["brent", "wti"] as const).flatMap((commodity) => {
+    const front = getCurveValue(values, commodity, selectedDate, 1)
+
+    return spreadTenors.map((tenor) => {
+      const price = getCurveValue(values, commodity, selectedDate, tenor)
+      const value = price != null && front != null ? price - front : null
+
+      return {
+        commodity,
+        label: `${commodity === "brent" ? "Brent" : "WTI"} M${tenor} - M1`,
+        value,
+        state: curveState(value),
+      }
+    })
+  })
+
+  return {
+    signConvention:
+      "Deferred minus front: positive = contango, negative = backwardation.",
+    series,
+    calendarSpreads,
+  }
+}
+
+function computeForwardCrack({
+  crack,
+  date,
+  tenor,
+  values,
+}: {
+  crack: CrackId
+  date: string
+  tenor: number
+  values: Map<string, number | null>
+}) {
+  if (crack === "nwe_gasoil_crack") {
+    const gasoil = getCurveValue(values, "gasoil", date, tenor)
+    const brent = getCurveValue(values, "brent", date, tenor)
+
+    return gasoil != null && brent != null ? gasoil - brent : null
+  }
+
+  const rbob = getCurveValue(values, "rbob", date, tenor)
+  const ulsd = getCurveValue(values, "ulsd", date, tenor)
+  const wti = getCurveValue(values, "wti", date, tenor)
+
+  if (rbob == null || ulsd == null || wti == null) {
+    return null
+  }
+
+  if (crack === "us_321_crack") {
+    return ((2 * rbob) + ulsd - (3 * wti)) / 3
+  }
+
+  return (rbob + ulsd - (2 * wti)) / 2
+}
+
+function buildForwardCracks({
+  crack,
+  dates,
+  forwardMode,
+  forwardTenor,
+  selectedDate,
+  values,
+}: {
+  crack: CrackId
+  dates: string[]
+  forwardMode: ForwardCrackMode
+  forwardTenor: 6 | 12
+  selectedDate: string
+  values: Map<string, number | null>
+}): ForwardCracks {
+  const startDate = shiftDate(selectedDate, { years: -5 })
+  const series = dates
+    .filter((date) => date >= startDate && date <= selectedDate)
+    .map((date) => {
+      const spot = computeForwardCrack({ crack, date, tenor: 1, values })
+      const forward = computeForwardCrack({
+        crack,
+        date,
+        tenor: forwardTenor,
+        values,
+      })
+
+      return {
+        date,
+        spot,
+        forward,
+        gap: forward != null && spot != null ? forward - spot : null,
+      }
+    })
+  const latest = series.at(-1)
+  const crackLabel =
+    crackDefinitions.find((definition) => definition.id === crack)?.label ??
+    crack
+  const latestGap = latest?.gap ?? null
+  const direction =
+    latestGap == null
+      ? "without a complete spot-forward comparison"
+      : latestGap < 0
+        ? `${Math.abs(latestGap).toFixed(2)} $/bbl below spot`
+        : `${latestGap.toFixed(2)} $/bbl above spot`
+
+  return {
+    crack,
+    label: crackLabel,
+    forwardTenor,
+    mode: forwardMode,
+    series,
+    latestSpot: latest?.spot ?? null,
+    latestForward: latest?.forward ?? null,
+    latestGap,
+    implication: `Forward curve implies ${crackLabel} margins are ${direction} at +${forwardTenor}M.`,
+  }
+}
+
+function rollingAverage(
+  rows: Array<{ value: number | null }>,
+  index: number,
+  windowSize: number
+) {
+  const values = rows
+    .slice(Math.max(0, index - windowSize + 1), index + 1)
+    .map((row) => row.value)
+    .filter((value): value is number => value != null)
+
+  return mean(values)
+}
+
+function rollYield(m1: number | null, m2: number | null) {
+  if (m1 == null || m2 == null || m2 === 0) {
+    return null
+  }
+
+  return ((m1 - m2) / m2) * 12 * 100
+}
+
+function rollState(value: number | null): RollYieldStat["state"] {
+  if (value == null) {
+    return "missing"
+  }
+
+  if (Math.abs(value) < 0.1) {
+    return "flat"
+  }
+
+  return value > 0 ? "backwardation" : "contango"
+}
+
+function buildRollYield({
+  dates,
+  selectedDate,
+  values,
+}: {
+  dates: string[]
+  selectedDate: string
+  values: Map<string, number | null>
+}): RollYield {
+  const startDate = shiftDate(selectedDate, { years: -5 })
+  const visibleDates = dates.filter(
+    (date) => date >= startDate && date <= selectedDate
+  )
+  const brentRows = visibleDates.map((date) => ({
+    date,
+    value: rollYield(
+      getCurveValue(values, "brent", date, 1),
+      getCurveValue(values, "brent", date, 2)
+    ),
+  }))
+  const wtiRows = visibleDates.map((date) => ({
+    date,
+    value: rollYield(
+      getCurveValue(values, "wti", date, 1),
+      getCurveValue(values, "wti", date, 2)
+    ),
+  }))
+  const series = visibleDates.map((date, index) => ({
+    date,
+    brent: brentRows[index].value,
+    wti: wtiRows[index].value,
+    brentAverage: rollingAverage(brentRows, index, 63),
+    wtiAverage: rollingAverage(wtiRows, index, 63),
+  }))
+  const latest = series.at(-1)
+  const allValues = series.flatMap((point) =>
+    [point.brent, point.wti].filter((value): value is number => value != null)
+  )
+  const yMin = Math.min(-5, ...allValues)
+  const yMax = Math.max(5, ...allValues)
+
+  return {
+    signConvention:
+      "Annualised M1-to-M2 roll yield: positive = backwardation carry, negative = contango drag.",
+    series,
+    stats: [
+      {
+        commodity: "brent",
+        label: "Brent",
+        current: latest?.brent ?? null,
+        average: mean(brentRows.map((row) => row.value).filter((value): value is number => value != null)),
+        state: rollState(latest?.brent ?? null),
+      },
+      {
+        commodity: "wti",
+        label: "WTI",
+        current: latest?.wti ?? null,
+        average: mean(wtiRows.map((row) => row.value).filter((value): value is number => value != null)),
+        state: rollState(latest?.wti ?? null),
+      },
+    ],
+    yMin,
+    yMax,
+  }
+}
+
+function buildHeatmapColumns(
+  dates: string[],
+  selectedDate: string,
+  rangeMonths: 6 | 12 | 24
+) {
+  const columns = new Set<string>()
+
+  for (let offset = rangeMonths - 1; offset >= 0; offset -= 1) {
+    const target = shiftDate(selectedDate, { months: -offset })
+    const date = latestDateOnOrBefore(dates, target)
+
+    if (date) {
+      columns.add(date)
+    }
+  }
+
+  return Array.from(columns).sort()
+}
+
+function transformHeatmapValue({
+  front,
+  mode,
+  price,
+}: {
+  front: number | null
+  mode: HeatmapMode
+  price: number | null
+}) {
+  if (price == null) {
+    return null
+  }
+
+  if (mode === "normalized") {
+    return front != null && front !== 0 ? (price / front) * 100 : null
+  }
+
+  if (mode === "spread") {
+    return front != null ? price - front : null
+  }
+
+  return price
+}
+
+function buildCurveHeatmap({
+  commodity,
+  dates,
+  heatmapMode,
+  heatmapRange,
+  selectedDate,
+  values,
+}: {
+  commodity: CurveCommodityFilter
+  dates: string[]
+  heatmapMode: HeatmapMode
+  heatmapRange: 6 | 12 | 24
+  selectedDate: string
+  values: Map<string, number | null>
+}): CurveHeatmap {
+  const heatmapCommodity = commodity === "wti" ? "wti" : "brent"
+  const columns = buildHeatmapColumns(dates, selectedDate, heatmapRange)
+  const cells = columns.flatMap((date) => {
+    const front = getCurveValue(values, heatmapCommodity, date, 1)
+
+    return curveTenors.map((tenor) => {
+      const rawPrice = getCurveValue(values, heatmapCommodity, date, tenor)
+      const value = transformHeatmapValue({
+        front,
+        mode: heatmapMode,
+        price: rawPrice,
+      })
+
+      return {
+        date,
+        tenor,
+        value,
+        rawPrice,
+        missing: value == null,
+      }
+    })
+  })
+  const populated = cells
+    .map((cell) => cell.value)
+    .filter((value): value is number => value != null)
+
+  return {
+    commodity: heatmapCommodity,
+    mode: heatmapMode,
+    rangeMonths: heatmapRange,
+    columns,
+    tenors: [...curveTenors],
+    cells,
+    min: populated.length ? Math.min(...populated) : null,
+    max: populated.length ? Math.max(...populated) : null,
+    coveragePct: Math.round((populated.length / Math.max(cells.length, 1)) * 100),
+  }
+}
+
+function parseTermTab(value: TermStructureTab) {
+  return value
+}
+
+export async function getTermStructurePage(input: {
+  asOf: string
+  tab: TermStructureTab
+  commodity: CurveCommodityFilter
+  curveMode: CurveMode
+  crack: CrackId
+  forwardTenor: 6 | 12
+  forwardMode: ForwardCrackMode
+  heatmapMode: HeatmapMode
+  heatmapRange: 6 | 12 | 24
+}): Promise<TermStructureResponse> {
+  const asOf = DashboardDateSchema.parse(input.asOf)
+  const { rows, queryMs } = await queryDuckDB<CurveMarketRow>(
+    curveMarketSql,
+    dailyMarketParams
+  )
+
+  if (rows.length === 0) {
+    throw new Error("No term-structure history is available.")
+  }
+
+  const values = buildCurveValueMap(rows)
+  const dates = uniqueSortedDates(rows, "brent")
+  const selectedDate = latestDateOnOrBefore(dates, asOf)
+
+  if (!selectedDate) {
+    throw new Error(`No term-structure history exists on or before ${asOf}.`)
+  }
+
+  const dataThroughDate = dates.at(-1) ?? selectedDate
+  const warnings: DashboardWarning[] =
+    selectedDate < dataThroughDate
+      ? [
+          {
+            severity: "info",
+            message: `Replay mode: selected ${selectedDate}; latest data is ${dataThroughDate}.`,
+          },
+        ]
+      : []
+
+  return {
+    asOfDate: selectedDate,
+    tab: parseTermTab(input.tab),
+    commodity: input.commodity,
+    curveMode: input.curveMode,
+    forwardCrackMode: input.forwardMode,
+    heatmapMode: input.heatmapMode,
+    heatmapRange: input.heatmapRange,
+    selectedCrack: input.crack,
+    forwardTenor: input.forwardTenor,
+    curveComparison: buildCurveComparison({
+      commodity: input.commodity,
+      mode: input.curveMode,
+      rows,
+      selectedDate,
+      values,
+    }),
+    spreads: buildSpreadsAndContango({
+      dates,
+      selectedDate,
+      values,
+    }),
+    forwardCracks: buildForwardCracks({
+      crack: input.crack,
+      dates,
+      forwardMode: input.forwardMode,
+      forwardTenor: input.forwardTenor,
+      selectedDate,
+      values,
+    }),
+    rollYield: buildRollYield({
+      dates,
+      selectedDate,
+      values,
+    }),
+    heatmap: buildCurveHeatmap({
+      commodity: input.commodity,
+      dates,
+      heatmapMode: input.heatmapMode,
+      heatmapRange: input.heatmapRange,
+      selectedDate,
+      values,
+    }),
+    meta: {
+      asOfDate: selectedDate,
+      dataThroughDate,
+      pulledAt: new Date().toISOString(),
+      source: "LSEG Refinitiv",
+      warehouseVersion: "local-parquet-v1",
+      queryMs,
+      warnings,
+    },
+  }
+}
