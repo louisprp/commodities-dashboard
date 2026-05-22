@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { getDashboardSeriesColor } from "@/lib/dashboard-colors"
 import type { CrackId, CrackViewMode } from "@/lib/server/dashboard-data"
 import { cn } from "@/lib/utils"
 
@@ -136,11 +137,17 @@ export function CrackSpreadControls({
               key={crack.id}
               type="button"
               onClick={() => toggleCrack(crack.id)}
+              style={
+                {
+                  "--product-color": getDashboardSeriesColor(crack.id),
+                } as React.CSSProperties
+              }
               className={cn(
-                "h-7 rounded px-2 text-xs font-medium text-muted-foreground transition-colors",
+                "flex h-7 items-center gap-1.5 rounded px-2 text-xs font-medium text-muted-foreground transition-colors",
                 isActive && "bg-background text-foreground shadow-sm"
               )}
             >
+              <span className="size-2 rounded-full bg-(--product-color)" />
               {crack.label}
             </button>
           )

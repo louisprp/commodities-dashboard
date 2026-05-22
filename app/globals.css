@@ -76,6 +76,13 @@
     --chart-3: oklch(0.438 0.017 39.3);
     --chart-4: oklch(0.367 0.016 35.7);
     --chart-5: oklch(0.268 0.011 36.5);
+    --product-brent: oklch(0.52 0.15 252);
+    --product-wti: oklch(0.51 0.13 154);
+    --product-nwe-gasoil-crack: oklch(0.58 0.14 76);
+    --product-us-321-crack: oklch(0.57 0.17 31);
+    --product-us-211-crack: oklch(0.52 0.16 318);
+    --product-brent-wti-spread: oklch(0.52 0.12 205);
+    --product-brent-1y-spread: oklch(0.5 0.13 282);
     --radius: 0;
     --sidebar: oklch(0.986 0.002 67.8);
     --sidebar-foreground: oklch(0.147 0.004 49.3);
@@ -111,6 +118,13 @@
     --chart-3: oklch(0.438 0.017 39.3);
     --chart-4: oklch(0.367 0.016 35.7);
     --chart-5: oklch(0.268 0.011 36.5);
+    --product-brent: oklch(0.73 0.13 252);
+    --product-wti: oklch(0.72 0.12 154);
+    --product-nwe-gasoil-crack: oklch(0.76 0.13 76);
+    --product-us-321-crack: oklch(0.72 0.15 31);
+    --product-us-211-crack: oklch(0.74 0.14 318);
+    --product-brent-wti-spread: oklch(0.74 0.11 205);
+    --product-brent-1y-spread: oklch(0.72 0.12 282);
     --sidebar: oklch(0.214 0.009 43.1);
     --sidebar-foreground: oklch(0.986 0.002 67.8);
     --sidebar-primary: oklch(0.488 0.243 264.376);

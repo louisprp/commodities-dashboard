@@ -33,7 +33,7 @@ export const crackSpreadParsers = {
   mode: parseAsStringLiteral(["absolute", "zscore", "percentile"]).withDefault(
     "absolute"
   ),
-  range: parseAsStringLiteral(["3", "5", "10", "all"]).withDefault("all"),
+  range: parseAsStringLiteral(["3", "5", "10", "all"]).withDefault("5"),
 }
 
 export const crackSpreadSearchParamsCache =

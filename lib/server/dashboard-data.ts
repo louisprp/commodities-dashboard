@@ -114,12 +114,6 @@ export type CrackSmallMultiple = {
   stats: CrackStats
 }
 
-export type DashboardEventMarker = {
-  date: string
-  label: string
-  description: string
-}
-
 export type Page2Response = {
   asOfDate: string
   selectedCracks: CrackId[]
@@ -128,7 +122,6 @@ export type Page2Response = {
   overlay: CrackOverlayPoint[]
   smallMultiples: CrackSmallMultiple[]
   stats: CrackStats[]
-  events: DashboardEventMarker[]
   meta: DashboardMeta
 }
 
@@ -240,34 +233,6 @@ export const crackDefinitions = [
   { id: "us_321_crack", label: "US 3-2-1 crack" },
   { id: "us_211_crack", label: "US 2-1-1 crack" },
 ] as const
-
-const eventMarkers: DashboardEventMarker[] = [
-  {
-    date: "2020-01-01",
-    label: "IMO 2020",
-    description: "Marine sulphur cap changed distillate demand and blending economics.",
-  },
-  {
-    date: "2020-03-01",
-    label: "COVID demand collapse",
-    description: "Global lockdowns sharply reduced transport fuel demand.",
-  },
-  {
-    date: "2020-04-20",
-    label: "WTI negative",
-    description: "WTI front-month traded negative during storage stress.",
-  },
-  {
-    date: "2022-02-24",
-    label: "Russia/Ukraine invasion",
-    description: "Energy supply dislocation repriced crude and products.",
-  },
-  {
-    date: "2023-06-01",
-    label: "OPEC+ cuts",
-    description: "Mid-2023 OPEC+ supply cuts supported crude balances.",
-  },
-]
 
 function getMetricValue(row: DailyMarketRow, metricId: string) {
   return row[metricId as keyof DailyMarketRow] as number | null | string
@@ -790,10 +755,6 @@ export async function getCrackSpreadsPage(input: {
     overlay,
     smallMultiples,
     stats,
-    events: eventMarkers.filter(
-      (event) =>
-        event.date >= visibleRows[0]?.date && event.date <= selected.date
-    ),
     meta: {
       asOfDate: selected.date,
       dataThroughDate,

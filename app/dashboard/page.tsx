@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: PageProps) {
   return (
     <>
       <ShellHeader title="Morning Briefing" />
-      <ShellContent>
+      <ShellContent className="gap-4">
         <PageHeader
           eyebrow="Morning briefing"
           title="Refining margin monitor"
@@ -62,7 +62,7 @@ export default async function Page({ searchParams }: PageProps) {
           }
         />
 
-        <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
           {data.metrics.map((metric) => (
             <MetricCard key={metric.id} metric={metric} />
           ))}

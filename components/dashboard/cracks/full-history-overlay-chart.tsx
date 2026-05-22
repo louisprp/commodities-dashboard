@@ -4,7 +4,6 @@ import {
   CartesianGrid,
   Line,
   LineChart,
-  ReferenceLine,
   XAxis,
   YAxis,
 } from "recharts"
@@ -28,28 +27,28 @@ import type {
   CrackId,
   CrackOverlayPoint,
   CrackViewMode,
-  DashboardEventMarker,
 } from "@/lib/server/dashboard-data"
+import { dashboardSeriesColors } from "@/lib/dashboard-colors"
 
 const chartConfig = {
   nwe_gasoil_crack: {
     label: "NWE gasoil",
-    color: "var(--chart-1)",
+    color: dashboardSeriesColors.nwe_gasoil_crack,
   },
   us_321_crack: {
     label: "US 3-2-1",
-    color: "var(--chart-2)",
+    color: dashboardSeriesColors.us_321_crack,
   },
   us_211_crack: {
     label: "US 2-1-1",
-    color: "var(--chart-3)",
+    color: dashboardSeriesColors.us_211_crack,
   },
 } satisfies ChartConfig
 
 const strokeByCrack: Record<CrackId, string> = {
-  nwe_gasoil_crack: "var(--color-nwe_gasoil_crack)",
-  us_321_crack: "var(--color-us_321_crack)",
-  us_211_crack: "var(--color-us_211_crack)",
+  nwe_gasoil_crack: dashboardSeriesColors.nwe_gasoil_crack,
+  us_321_crack: dashboardSeriesColors.us_321_crack,
+  us_211_crack: dashboardSeriesColors.us_211_crack,
 }
 
 function axisLabel(mode: CrackViewMode) {
@@ -66,12 +65,10 @@ function axisLabel(mode: CrackViewMode) {
 
 export function FullHistoryOverlayChart({
   data,
-  events,
   mode,
   selectedCracks,
 }: {
   data: CrackOverlayPoint[]
-  events: DashboardEventMarker[]
   mode: CrackViewMode
   selectedCracks: CrackId[]
 }) {
@@ -80,8 +77,7 @@ export function FullHistoryOverlayChart({
       <CardHeader className="gap-1 px-4">
         <CardTitle>Full-history overlay</CardTitle>
         <CardDescription>
-          Selected crack spreads in {axisLabel(mode)} view with key regime
-          markers.
+          Selected crack spreads in {axisLabel(mode)} view.
         </CardDescription>
       </CardHeader>
       <CardContent className="px-4">
@@ -122,20 +118,6 @@ export function FullHistoryOverlayChart({
               }
             />
             <ChartLegend content={<ChartLegendContent />} />
-            {events.map((event) => (
-              <ReferenceLine
-                key={event.date}
-                x={event.date}
-                stroke="var(--muted-foreground)"
-                strokeDasharray="3 3"
-                label={{
-                  value: event.label,
-                  position: "insideTop",
-                  fontSize: 10,
-                  fill: "var(--muted-foreground)",
-                }}
-              />
-            ))}
             {selectedCracks.map((crack) => (
               <Line
                 key={crack}

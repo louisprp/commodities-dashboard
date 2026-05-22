@@ -17,28 +17,30 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
+import { getDashboardSeriesColor } from "@/lib/dashboard-colors"
 import type { CrackSmallMultiple } from "@/lib/server/dashboard-data"
-
-const chartConfig = {
-  value: {
-    label: "Value",
-    color: "var(--chart-2)",
-  },
-  band: {
-    label: "P10-P90",
-    color: "var(--chart-1)",
-  },
-  p50: {
-    label: "Median",
-    color: "var(--chart-3)",
-  },
-} satisfies ChartConfig
 
 export function SmallMultipleCrackChart({
   item,
 }: {
   item: CrackSmallMultiple
 }) {
+  const productColor = getDashboardSeriesColor(item.id)
+  const chartConfig = {
+    value: {
+      label: item.label,
+      color: productColor,
+    },
+    band: {
+      label: "P10-P90",
+      color: productColor,
+    },
+    p50: {
+      label: "Median",
+      color: "var(--muted-foreground)",
+    },
+  } satisfies ChartConfig
+
   return (
     <Card className="rounded-lg py-4">
       <CardHeader className="gap-1 px-4">
@@ -106,7 +108,7 @@ export function SmallMultipleCrackChart({
               dataKey="value"
               name="value"
               type="monotone"
-              stroke="var(--color-value)"
+              stroke={productColor}
               strokeWidth={2}
               dot={false}
               activeDot={{ r: 4 }}

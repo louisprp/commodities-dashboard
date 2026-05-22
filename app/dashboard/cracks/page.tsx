@@ -1,6 +1,5 @@
 import { CrackSpreadControls } from "@/components/dashboard/cracks/crack-spread-controls"
 import { CrackStatsSidebar } from "@/components/dashboard/cracks/crack-stats-sidebar"
-import { EventMarkerStrip } from "@/components/dashboard/cracks/event-marker-strip"
 import { FullHistoryOverlayChart } from "@/components/dashboard/cracks/full-history-overlay-chart"
 import { SmallMultipleCrackChart } from "@/components/dashboard/cracks/small-multiple-crack-chart"
 import { DataQualityBadge } from "@/components/dashboard/data-quality-badge"
@@ -29,11 +28,11 @@ export default async function CrackSpreadsPage({ searchParams }: PageProps) {
   return (
     <>
       <ShellHeader title="Crack Spreads" />
-      <ShellContent>
+      <ShellContent className="gap-4">
         <PageHeader
           eyebrow="Crack spreads"
           title="History and context"
-          description="Full-history crack spread overlay, distribution ranks, small multiples, and event context."
+          description="Five-year crack spread overlay, distribution ranks, and small multiples."
           meta={
             <div className="flex flex-wrap items-center gap-2">
               <DataQualityBadge quality={dataQuality} />
@@ -55,10 +54,9 @@ export default async function CrackSpreadsPage({ searchParams }: PageProps) {
           }
         />
 
-        <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <section className="grid gap-4">
           <FullHistoryOverlayChart
             data={data.overlay}
-            events={data.events}
             mode={data.mode}
             selectedCracks={data.selectedCracks}
           />
@@ -70,8 +68,6 @@ export default async function CrackSpreadsPage({ searchParams }: PageProps) {
             <SmallMultipleCrackChart key={item.id} item={item} />
           ))}
         </section>
-
-        <EventMarkerStrip events={data.events} />
       </ShellContent>
     </>
   )

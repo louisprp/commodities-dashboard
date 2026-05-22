@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { getDashboardSeriesColor } from "@/lib/dashboard-colors"
 import type { CrackStats } from "@/lib/server/dashboard-data"
 
 function formatValue(value: number | null, digits = 2) {
@@ -17,14 +18,22 @@ export function CrackStatsSidebar({ stats }: { stats: CrackStats[] }) {
   return (
     <Card className="rounded-lg py-4">
       <CardHeader className="gap-1 px-4">
-        <CardTitle>Stats sidebar</CardTitle>
+        <CardTitle>Stats</CardTitle>
         <CardDescription>
           Current context, full-sample ranks and extremes.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3 px-4">
+      <CardContent className="grid gap-4 px-4 md:grid-cols-2 xl:grid-cols-3">
         {stats.map((item) => (
-          <section key={item.id} className="rounded-lg border p-3">
+          <section
+            key={item.id}
+            style={
+              {
+                "--product-color": getDashboardSeriesColor(item.id),
+              } as React.CSSProperties
+            }
+            className="rounded-lg border border-l-4 border-l-(--product-color) p-3"
+          >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-sm font-medium">{item.label}</h3>

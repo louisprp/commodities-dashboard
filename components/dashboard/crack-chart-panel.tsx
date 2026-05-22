@@ -27,22 +27,8 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
+import { getDashboardSeriesColor } from "@/lib/dashboard-colors"
 import type { TimeSeriesWithBands } from "@/lib/server/dashboard-data"
-
-const chartConfig = {
-  value: {
-    label: "Crack",
-    color: "var(--chart-2)",
-  },
-  band: {
-    label: "P10-P90",
-    color: "var(--chart-1)",
-  },
-  p50: {
-    label: "Median",
-    color: "var(--chart-3)",
-  },
-} satisfies ChartConfig
 
 export function CrackChartPanel({
   chart,
@@ -52,6 +38,21 @@ export function CrackChartPanel({
   showBands: boolean
 }) {
   const latestDate = chart.data.at(-1)?.date
+  const productColor = getDashboardSeriesColor(chart.id)
+  const chartConfig = {
+    value: {
+      label: chart.label,
+      color: productColor,
+    },
+    band: {
+      label: "P10-P90",
+      color: productColor,
+    },
+    p50: {
+      label: "Median",
+      color: "var(--muted-foreground)",
+    },
+  } satisfies ChartConfig
 
   return (
     <Card className="rounded-lg py-4">
@@ -130,7 +131,7 @@ export function CrackChartPanel({
               dataKey="value"
               name="value"
               type="monotone"
-              stroke="var(--color-value)"
+              stroke={productColor}
               strokeWidth={2}
               dot={false}
               activeDot={{ r: 4 }}

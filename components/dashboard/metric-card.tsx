@@ -16,15 +16,9 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
+import { getDashboardSeriesColor } from "@/lib/dashboard-colors"
 import type { DashboardMetric } from "@/lib/server/dashboard-data"
 import { cn } from "@/lib/utils"
-
-const chartConfig = {
-  value: {
-    label: "Value",
-    color: "var(--chart-2)",
-  },
-} satisfies ChartConfig
 
 function formatMetricValue(value: number | null, unit: string) {
   if (value == null) {
@@ -39,6 +33,14 @@ function formatMetricValue(value: number | null, unit: string) {
 }
 
 export function MetricCard({ metric }: { metric: DashboardMetric }) {
+  const productColor = getDashboardSeriesColor(metric.id)
+  const chartConfig = {
+    value: {
+      label: metric.label,
+      color: productColor,
+    },
+  } satisfies ChartConfig
+
   return (
     <Card className="rounded-lg py-4" size="sm">
       <CardHeader className="gap-1 px-4">
@@ -87,7 +89,7 @@ export function MetricCard({ metric }: { metric: DashboardMetric }) {
               <Line
                 dataKey="value"
                 type="monotone"
-                stroke="var(--color-value)"
+                stroke={productColor}
                 strokeWidth={1.5}
                 dot={false}
                 isAnimationActive={false}
