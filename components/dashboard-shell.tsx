@@ -11,7 +11,7 @@ export function DashboardShell({
 }>) {
   return (
     <AppShell>
-      <ShellHeader title="Dashboard" />
+      <ShellHeader title="Morning Briefing" />
       <ShellContent>{children}</ShellContent>
     </AppShell>
   )

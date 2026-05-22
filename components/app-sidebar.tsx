@@ -15,14 +15,15 @@ import {
 } from "@/components/ui/sidebar"
 import {
   BookOpenIcon,
-  ChartPieIcon,
   CommandIcon,
-  CropIcon,
   GearIcon,
-  MapTrifoldIcon,
-  RobotIcon,
+  ChartLineUpIcon,
+  ChartPieSliceIcon,
+  ChartScatterIcon,
+  DatabaseIcon,
+  GaugeIcon,
+  LightningIcon,
   RowsIcon,
-  TerminalIcon,
   WaveformIcon,
 } from "@phosphor-icons/react"
 
@@ -59,127 +60,66 @@ const data = {
   ],
   navMain: [
     {
-      title: "Dashboard",
+      title: "Morning Briefing",
       url: "/dashboard",
       icon: (
-        <TerminalIcon
+        <GaugeIcon
         />
       ),
       isActive: true,
-      items: [
-        {
-          title: "Overview",
-          url: "/dashboard",
-        },
-        {
-          title: "Positions",
-          url: "/dashboard/positions",
-        },
-        {
-          title: "Alerts",
-          url: "/dashboard/alerts",
-        },
-      ],
     },
     {
-      title: "Markets",
-      url: "/dashboard/markets",
+      title: "Crack Spreads",
+      url: "/dashboard/cracks",
       icon: (
-        <RobotIcon
+        <ChartLineUpIcon
         />
       ),
-      items: [
-        {
-          title: "Energy",
-          url: "/dashboard/markets/energy",
-        },
-        {
-          title: "Metals",
-          url: "/dashboard/markets/metals",
-        },
-        {
-          title: "Agriculture",
-          url: "/dashboard/markets/agriculture",
-        },
-      ],
     },
     {
-      title: "Research",
-      url: "/dashboard/research",
+      title: "Seasonality",
+      url: "/dashboard/seasonality",
       icon: (
-        <BookOpenIcon
+        <ChartPieSliceIcon
         />
       ),
-      items: [
-        {
-          title: "News",
-          url: "/dashboard/research/news",
-        },
-        {
-          title: "Reports",
-          url: "/dashboard/research/reports",
-        },
-        {
-          title: "Fundamentals",
-          url: "/dashboard/research/fundamentals",
-        },
-        {
-          title: "Macro",
-          url: "/dashboard/research/macro",
-        },
-      ],
     },
     {
-      title: "Settings",
-      url: "#",
-      icon: (
-        <GearIcon
-        />
-      ),
-      items: [
-        {
-          title: "General",
-          url: "/dashboard/settings",
-        },
-        {
-          title: "Team",
-          url: "/dashboard/settings/team",
-        },
-        {
-          title: "Data Sources",
-          url: "/dashboard/settings/data-sources",
-        },
-        {
-          title: "Risk Limits",
-          url: "/dashboard/settings/risk-limits",
-        },
-      ],
+      title: "Forward Curves",
+      url: "/dashboard/curves",
+      icon: <ChartScatterIcon />,
+    },
+    {
+      title: "Volatility & Risk",
+      url: "/dashboard/risk",
+      icon: <LightningIcon />,
+    },
+    {
+      title: "Stress Testing",
+      url: "/dashboard/stress-testing",
+      icon: <GearIcon />,
+    },
+    {
+      title: "Data Health",
+      url: "/dashboard/data-health",
+      icon: <DatabaseIcon />,
     },
   ],
   projects: [
     {
-      name: "Crude Oil Book",
-      url: "/dashboard/books/crude-oil",
-      icon: (
-        <CropIcon
-        />
-      ),
+      name: "Methodology",
+      url: "/dashboard/methodology",
+      icon: <BookOpenIcon />,
     },
     {
-      name: "Copper Exposure",
-      url: "/dashboard/books/copper",
-      icon: (
-        <ChartPieIcon
-        />
-      ),
+      name: "Export Center",
+      url: "/dashboard/exports",
+      icon: <RowsIcon />,
     },
     {
-      name: "Grain Flows",
-      url: "/dashboard/books/grains",
-      icon: (
-        <MapTrifoldIcon
-        />
-      ),
+      name: "Source Pulls",
+      url: "/dashboard/source-pulls",
+      icon: <WaveformIcon />,
     },
   ],
 }
