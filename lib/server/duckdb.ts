@@ -1,11 +1,8 @@
 import "server-only"
 
 import { DuckDBInstance } from "@duckdb/node-api"
-import path from "node:path"
 
-const dbPath =
-  process.env.DUCKDB_PATH ??
-  path.join(process.cwd(), "data", "warehouse.duckdb")
+const dbPath = process.env.DUCKDB_PATH ?? ":memory:"
 
 let instancePromise: Promise<DuckDBInstance> | undefined
 
