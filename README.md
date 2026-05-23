@@ -13,23 +13,21 @@ This application is a market-monitoring dashboard designed for commodities. It p
 
 ### Overview
 
-![Overview Dashboard](placeholders/overview.png)
+<img width="1822" height="1092" alt="Screenshot 2026-05-23 at 18 34 28" src="https://github.com/user-attachments/assets/3add2eca-9a0d-433b-8f8a-2cc71217d853" />
+<img width="1822" height="1092" alt="Screenshot 2026-05-23 at 18 34 31" src="https://github.com/user-attachments/assets/5e74a7a3-ad01-4371-a891-441b47fa08d7" />
 
 ### Crack Spreads
 
-![Crack Spreads](placeholders/cracks.png)
+<img width="1822" height="1092" alt="Screenshot 2026-05-23 at 18 34 52" src="https://github.com/user-attachments/assets/7dc15432-54be-40bf-958e-7add93b8bce7" />
+<img width="1822" height="1092" alt="Screenshot 2026-05-23 at 18 34 43" src="https://github.com/user-attachments/assets/b0483c74-79ad-43a4-a5a6-fefaecdb9f0f" />
 
 ### Forward Curves and Term Structure
 
-![Forward Curves - Curve Comparison Tab](placeholders/curves-comparison.png)
-
-![Forward Curves - Spreads and Contango Tab](placeholders/curves-spreads.png)
-
-![Forward Curves - Forward Cracks Tab](placeholders/curves-forward-cracks.png)
-
-![Forward Curves - Roll Yield Tab](placeholders/curves-roll-yield.png)
-
-![Forward Curves - Tenor Heatmap Tab](placeholders/curves-heatmap.png)
+<img width="1822" height="1092" alt="Screenshot 2026-05-23 at 18 35 26" src="https://github.com/user-attachments/assets/ca7a987e-e488-4ced-a143-43d711ca5141" />
+<img width="1822" height="1092" alt="Screenshot 2026-05-23 at 18 35 23" src="https://github.com/user-attachments/assets/86f4374d-c865-48bb-add0-5038a5a7f970" />
+<img width="1822" height="1092" alt="Screenshot 2026-05-23 at 18 35 19" src="https://github.com/user-attachments/assets/8de7fbf9-0750-4d67-aae3-612b254941b2" />
+<img width="1822" height="1092" alt="Screenshot 2026-05-23 at 18 35 16" src="https://github.com/user-attachments/assets/53e122cf-9525-4af5-aa76-9f088a3552ef" />
+<img width="1822" height="1092" alt="Screenshot 2026-05-23 at 18 35 06" src="https://github.com/user-attachments/assets/c5daf789-a4ef-4f76-a3ba-eb29795ae468" />
 
 ## Technology Stack
 
