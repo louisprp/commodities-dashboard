@@ -103,12 +103,12 @@ export function CrackSpreadControls({
       />
 
       <ToggleGroup
-        multiple
+        type="multiple"
         variant="outline"
         size="sm"
         spacing={1}
         value={activeCracks}
-        onValueChange={(value) => {
+        onValueChange={(value: string[]) => {
           if (!value.length) {
             return
           }

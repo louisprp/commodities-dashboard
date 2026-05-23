@@ -188,22 +188,6 @@ function ChartTooltipContent({
 
   const nestLabel = payload.length === 1 && indicator !== "dot"
 
-  function formatTooltipValue(value: unknown) {
-    if (typeof value === "number") {
-      return value.toFixed(2)
-    }
-
-    if (Array.isArray(value)) {
-      return value
-        .map((item) =>
-          typeof item === "number" ? item.toFixed(2) : String(item)
-        )
-        .join(", ")
-    }
-
-    return String(value)
-  }
-
   return (
     <div
       className={cn(
@@ -270,7 +254,9 @@ function ChartTooltipContent({
                       </div>
                       {item.value != null && (
                         <span className="font-mono font-medium text-foreground tabular-nums">
-                          {formatTooltipValue(item.value)}
+                          {typeof item.value === "number"
+                            ? item.value.toLocaleString()
+                            : String(item.value)}
                         </span>
                       )}
                     </div>

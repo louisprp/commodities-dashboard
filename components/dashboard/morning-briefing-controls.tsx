@@ -81,7 +81,7 @@ export function MorningBriefingControls({
         <Switch
           size="sm"
           checked={filters.bands}
-          onCheckedChange={(checked) => setFilters({ bands: checked })}
+          onCheckedChange={(checked: boolean) => setFilters({ bands: checked })}
         />
         Bands
       </label>

@@ -5,6 +5,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select"
 
 export type DashboardSelectOption<T extends string> = {
@@ -27,14 +28,11 @@ export function DashboardSelect<T extends string>({
     options.find((option) => option.value === value)?.label ?? value
 
   return (
-    <Select value={value} onValueChange={(next) => onValueChange(next as T)}>
+    <Select value={value} onValueChange={(next: string) => onValueChange(next as T)}>
       <SelectTrigger size="sm" className={className}>
-        <span
-          data-slot="select-value"
-          className="flex flex-1 items-center gap-1.5 text-start"
-        >
+        <SelectValue placeholder={selectedLabel}>
           {selectedLabel}
-        </span>
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {options.map((option) => (
