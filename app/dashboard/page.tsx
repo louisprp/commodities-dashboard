@@ -1,14 +1,14 @@
 import { CrackChartPanel } from "@/components/dashboard/crack-chart-panel"
 import { DataQualityBadge } from "@/components/dashboard/data-quality-badge"
 import { MetricCard } from "@/components/dashboard/metric-card"
-import { MorningBriefingControls } from "@/components/dashboard/morning-briefing-controls"
+import { OverviewControls } from "@/components/dashboard/overview-controls"
 import { PercentileBulletsPanel } from "@/components/dashboard/percentile-bullets-panel"
 import { WhatChangedPanel } from "@/components/dashboard/what-changed-panel"
 import { ShellContent, ShellHeader } from "@/components/shell/app-shell"
 import { PageHeader } from "@/components/shell/page-header"
-import { getMorningBriefing } from "@/lib/server/dashboard-data"
+import { getOverview } from "@/lib/server/dashboard-data"
 import {
-  morningBriefingSearchParamsCache,
+  overviewSearchParamsCache,
   normalizeChartYears,
   normalizeLookbackYears,
 } from "@/lib/validation/dashboard-filters"
@@ -20,12 +20,12 @@ type PageProps = {
 }
 
 export default async function Page({ searchParams }: PageProps) {
-  const parsedFilters = await morningBriefingSearchParamsCache.parse(
+  const parsedFilters = await overviewSearchParamsCache.parse(
     searchParams
   )
   const lookbackYears = normalizeLookbackYears(parsedFilters.lookback)
   const chartYears = normalizeChartYears(parsedFilters.years)
-  const data = await getMorningBriefing({
+  const data = await getOverview({
     asOf: parsedFilters.asOf,
     lookbackYears,
     chartYears,
@@ -53,7 +53,7 @@ export default async function Page({ searchParams }: PageProps) {
             </div>
           }
           actions={
-            <MorningBriefingControls
+            <OverviewControls
               asOfDate={data.asOfDate}
               lookbackYears={lookbackYears}
               chartYears={chartYears}

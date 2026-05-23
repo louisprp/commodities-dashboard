@@ -767,7 +767,7 @@ export async function getCrackSpreadsPage(input: {
   }
 }
 
-export async function getMorningBriefing(input: {
+export async function getOverview(input: {
   asOf: string
   lookbackYears: number
   chartYears: number

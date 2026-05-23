@@ -6,15 +6,15 @@ import {
   parseAsStringLiteral,
 } from "nuqs/server"
 
-export const morningBriefingParsers = {
+export const overviewParsers = {
   asOf: parseAsString.withDefault("latest"),
   lookback: parseAsInteger.withDefault(5),
   years: parseAsInteger.withDefault(3),
   bands: parseAsBoolean.withDefault(true),
 }
 
-export const morningBriefingSearchParamsCache = createSearchParamsCache(
-  morningBriefingParsers
+export const overviewSearchParamsCache = createSearchParamsCache(
+  overviewParsers
 )
 
 export function normalizeLookbackYears(value: number) {
