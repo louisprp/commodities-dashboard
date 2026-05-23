@@ -35,10 +35,10 @@ export default async function Page({ searchParams }: PageProps) {
 
   return (
     <>
-      <ShellHeader title="Morning Briefing" />
+      <ShellHeader title="Overview" />
       <ShellContent className="gap-4">
         <PageHeader
-          eyebrow="Morning briefing"
+          eyebrow="Overview"
           title="Refining margin monitor"
           description="Refining margins, crude benchmarks, curve spreads, percentile context, and day-over-day market state."
           meta={

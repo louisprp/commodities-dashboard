@@ -60,7 +60,7 @@ const data = {
   ],
   navMain: [
     {
-      title: "Morning Briefing",
+      title: "Overview",
       url: "/dashboard",
       icon: (
         <GaugeIcon
@@ -76,67 +76,67 @@ const data = {
         />
       ),
     },
-    {
-      title: "Seasonality",
-      url: "/dashboard/seasonality",
-      icon: (
-        <ChartPieSliceIcon
-        />
-      ),
-    },
+    // {
+    //   title: "Seasonality",
+    //   url: "/dashboard/seasonality",
+    //   icon: (
+    //     <ChartPieSliceIcon
+    //     />
+    //   ),
+    // },
     {
       title: "Forward Curves",
       url: "/dashboard/curves",
       icon: <ChartScatterIcon />,
     },
-    {
-      title: "Volatility & Risk",
-      url: "/dashboard/risk",
-      icon: <LightningIcon />,
-    },
-    {
-      title: "Stress Testing",
-      url: "/dashboard/stress-testing",
-      icon: <GearIcon />,
-    },
-    {
-      title: "Data Health",
-      url: "/dashboard/data-health",
-      icon: <DatabaseIcon />,
-    },
+    // {
+    //   title: "Volatility & Risk",
+    //   url: "/dashboard/risk",
+    //   icon: <LightningIcon />,
+    // },
+    // {
+    //   title: "Stress Testing",
+    //   url: "/dashboard/stress-testing",
+    //   icon: <GearIcon />,
+    // },
+    // {
+    //   title: "Data Health",
+    //   url: "/dashboard/data-health",
+    //   icon: <DatabaseIcon />,
+    // },
   ],
-  projects: [
-    {
-      name: "Methodology",
-      url: "/dashboard/methodology",
-      icon: <BookOpenIcon />,
-    },
-    {
-      name: "Export Center",
-      url: "/dashboard/exports",
-      icon: <RowsIcon />,
-    },
-    {
-      name: "Source Pulls",
-      url: "/dashboard/source-pulls",
-      icon: <WaveformIcon />,
-    },
-  ],
+  // projects: [
+  //   {
+  //     name: "Methodology",
+  //     url: "/dashboard/methodology",
+  //     icon: <BookOpenIcon />,
+  //   },
+  //   {
+  //     name: "Export Center",
+  //     url: "/dashboard/exports",
+  //     icon: <RowsIcon />,
+  //   },
+  //   {
+  //     name: "Source Pulls",
+  //     url: "/dashboard/source-pulls",
+  //     icon: <WaveformIcon />,
+  //   },
+  // ],
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader>
+      {/* <SidebarHeader>
         <TeamSwitcher teams={data.teams} />
-      </SidebarHeader>
+      </SidebarHeader> */}
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
+        {/* <NavProjects projects={data.projects} /> */}
       </SidebarContent>
-      <SidebarFooter>
+      {/* <SidebarFooter>
         <NavUser user={data.user} />
-      </SidebarFooter>
+      </SidebarFooter> */}
       <SidebarRail />
     </Sidebar>
   )

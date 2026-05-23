@@ -100,6 +100,34 @@ export function CrackChartPanel({
                 <ChartTooltipContent
                   indicator="line"
                   labelFormatter={(value) => String(value)}
+                  formatter={(value, name) => {
+                    const formatNumber = (v: unknown) =>
+                      typeof v === "number" ? v.toFixed(2) : String(v)
+
+                    if (Array.isArray(value)) {
+                      return (
+                        <>
+                          <span className="text-muted-foreground">
+                            {chartConfig[name as keyof typeof chartConfig]?.label ?? name}
+                          </span>
+                          <span className="font-mono font-medium tabular-nums text-foreground">
+                            {value.map(formatNumber).join(" – ")}
+                          </span>
+                        </>
+                      )
+                    }
+
+                    return (
+                      <>
+                        <span className="text-muted-foreground">
+                          {chartConfig[name as keyof typeof chartConfig]?.label ?? name}
+                        </span>
+                        <span className="font-mono font-medium tabular-nums text-foreground">
+                          {formatNumber(value)}
+                        </span>
+                      </>
+                    )
+                  }}
                 />
               }
             />
