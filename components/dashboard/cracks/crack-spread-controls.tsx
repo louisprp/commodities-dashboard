@@ -4,6 +4,7 @@ import * as React from "react"
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 
 import { DashboardSelect } from "@/components/dashboard/dashboard-select"
+import { DashboardDatePicker } from "@/components/dashboard/dashboard-date-picker"
 import { Button } from "@/components/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { getDashboardSeriesColor } from "@/lib/dashboard-colors"
@@ -69,11 +70,9 @@ export function CrackSpreadControls({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <input
-        type="date"
-        value={filters.asOf === "latest" ? asOfDate : filters.asOf}
-        onChange={(event) => setFilters({ asOf: event.target.value })}
-        className="h-8 rounded-md border border-input bg-input/30 px-2 font-mono text-xs tabular-nums outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      <DashboardDatePicker
+        value={filters.asOf === "latest" ? asOfDate : (filters.asOf ?? asOfDate)}
+        onChange={(newDate) => setFilters({ asOf: newDate })}
       />
       <Button
         variant="outline"
