@@ -3,17 +3,11 @@
 import * as React from "react"
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 
+import { DashboardSelect } from "@/components/dashboard/dashboard-select"
 import { Button } from "@/components/ui/button"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { getDashboardSeriesColor } from "@/lib/dashboard-colors"
 import type { CrackId, CrackViewMode } from "@/lib/server/dashboard-data"
-import { cn } from "@/lib/utils"
 
 const crackOptions = [
   { id: "nwe_gasoil_crack", label: "NWE gasoil" },
@@ -22,6 +16,17 @@ const crackOptions = [
 ] as const
 
 const defaultCracks = "nwe_gasoil_crack,us_321_crack,us_211_crack"
+const rangeOptions = [
+  { value: "3", label: "3Y" },
+  { value: "5", label: "5Y" },
+  { value: "10", label: "10Y" },
+  { value: "all", label: "Full history" },
+] as const
+const modeOptions = [
+  { value: "absolute", label: "Absolute" },
+  { value: "zscore", label: "Z-score" },
+  { value: "percentile", label: "Percentile" },
+] as const
 
 function parseCracks(value: string) {
   return value.split(",").filter(Boolean) as CrackId[]
@@ -62,22 +67,6 @@ export function CrackSpreadControls({
   })
   const activeCracks = parseCracks(filters.cracks || defaultCracks)
 
-  function toggleCrack(crack: CrackId) {
-    const active = new Set(activeCracks)
-
-    if (active.has(crack)) {
-      if (active.size === 1) {
-        return
-      }
-
-      active.delete(crack)
-    } else {
-      active.add(crack)
-    }
-
-    setFilters({ cracks: Array.from(active).join(",") })
-  }
-
   return (
     <div className="flex flex-wrap items-center gap-2">
       <input
@@ -95,64 +84,61 @@ export function CrackSpreadControls({
         Latest
       </Button>
 
-      <Select
+      <DashboardSelect
         value={filters.range}
         onValueChange={(value) =>
           setFilters({ range: value as typeof filters.range })
         }
-      >
-        <SelectTrigger size="sm" className="w-[110px] rounded-md">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">Full history</SelectItem>
-          <SelectItem value="10">10Y</SelectItem>
-          <SelectItem value="5">5Y</SelectItem>
-          <SelectItem value="3">3Y</SelectItem>
-        </SelectContent>
-      </Select>
+        className="w-[116px] rounded-md"
+        options={[...rangeOptions]}
+      />
 
-      <Select
+      <DashboardSelect
         value={filters.mode}
         onValueChange={(value) =>
           setFilters({ mode: value as typeof filters.mode })
         }
-      >
-        <SelectTrigger size="sm" className="w-[118px] rounded-md">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="absolute">Absolute</SelectItem>
-          <SelectItem value="zscore">Z-score</SelectItem>
-          <SelectItem value="percentile">Percentile</SelectItem>
-        </SelectContent>
-      </Select>
+        className="w-[118px] rounded-md"
+        options={[...modeOptions]}
+      />
 
-      <div className="flex rounded-md border border-input bg-input/30 p-0.5">
+      <ToggleGroup
+        multiple
+        variant="outline"
+        size="sm"
+        spacing={1}
+        value={activeCracks}
+        onValueChange={(value) => {
+          if (!value.length) {
+            return
+          }
+
+          setFilters({ cracks: value.join(",") })
+        }}
+        className="flex-wrap"
+      >
         {crackOptions.map((crack) => {
           const isActive = activeCracks.includes(crack.id)
 
           return (
-            <button
+            <ToggleGroupItem
               key={crack.id}
-              type="button"
-              onClick={() => toggleCrack(crack.id)}
+              value={crack.id}
+              aria-label={crack.label}
               style={
                 {
                   "--product-color": getDashboardSeriesColor(crack.id),
                 } as React.CSSProperties
               }
-              className={cn(
-                "flex h-7 items-center gap-1.5 rounded px-2 text-xs font-medium text-muted-foreground transition-colors",
-                isActive && "bg-background text-foreground shadow-sm"
-              )}
+              className="rounded-md data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm"
+              data-active={isActive}
             >
               <span className="size-2 rounded-full bg-(--product-color)" />
               {crack.label}
-            </button>
+            </ToggleGroupItem>
           )
         })}
-      </div>
+      </ToggleGroup>
     </div>
   )
 }

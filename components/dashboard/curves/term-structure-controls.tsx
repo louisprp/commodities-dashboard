@@ -3,14 +3,8 @@
 import * as React from "react"
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 
+import { DashboardSelect } from "@/components/dashboard/dashboard-select"
 import { Button } from "@/components/ui/button"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import type {
   CrackId,
   CurveCommodityFilter,
@@ -33,6 +27,33 @@ const crackOptions = [
   { id: "nwe_gasoil_crack", label: "NWE gasoil" },
   { id: "us_321_crack", label: "US 3-2-1" },
   { id: "us_211_crack", label: "US 2-1-1" },
+] as const
+const commodityOptions = [
+  { value: "both", label: "Brent + WTI" },
+  { value: "brent", label: "Brent" },
+  { value: "wti", label: "WTI" },
+] as const
+const curveModeOptions = [
+  { value: "absolute", label: "Absolute price" },
+  { value: "normalized", label: "Spread to M1" },
+] as const
+const forwardTenorOptions = [
+  { value: "6", label: "+6M" },
+  { value: "12", label: "+12M" },
+] as const
+const forwardModeOptions = [
+  { value: "absolute", label: "Absolute" },
+  { value: "gap", label: "Gap to spot" },
+] as const
+const heatmapModeOptions = [
+  { value: "price", label: "Price" },
+  { value: "normalized", label: "Indexed to M1" },
+  { value: "spread", label: "Spread to M1" },
+] as const
+const heatmapRangeOptions = [
+  { value: "6", label: "6M" },
+  { value: "12", label: "12M" },
+  { value: "24", label: "24M" },
 ] as const
 
 type Props = {
@@ -167,123 +188,78 @@ export function TermStructureControls({
           Latest
         </Button>
 
-        <Select
+        <DashboardSelect
           value={filters.commodity}
           onValueChange={(value) =>
             setFilters({ commodity: value as typeof filters.commodity })
           }
-        >
-          <SelectTrigger size="sm" className="w-[118px] rounded-md">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="both">Brent + WTI</SelectItem>
-            <SelectItem value="brent">Brent</SelectItem>
-            <SelectItem value="wti">WTI</SelectItem>
-          </SelectContent>
-        </Select>
+          className="w-[132px] rounded-md"
+          options={[...commodityOptions]}
+        />
 
         {filters.tab === "curves" ? (
-          <Select
+          <DashboardSelect
             value={filters.curveMode}
             onValueChange={(value) =>
               setFilters({ curveMode: value as typeof filters.curveMode })
             }
-          >
-            <SelectTrigger size="sm" className="w-[132px] rounded-md">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="absolute">Absolute price</SelectItem>
-              <SelectItem value="normalized">Spread to M1</SelectItem>
-            </SelectContent>
-          </Select>
+            className="w-[140px] rounded-md"
+            options={[...curveModeOptions]}
+          />
         ) : null}
 
         {filters.tab === "forward-cracks" ? (
           <>
-            <Select
+            <DashboardSelect
               value={filters.crack}
               onValueChange={(value) =>
                 setFilters({ crack: value as typeof filters.crack })
               }
-            >
-              <SelectTrigger size="sm" className="w-[136px] rounded-md">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {crackOptions.map((crack) => (
-                  <SelectItem key={crack.id} value={crack.id}>
-                    {crack.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select
+              className="w-[136px] rounded-md"
+              options={crackOptions.map((crack) => ({
+                label: crack.label,
+                value: crack.id,
+              }))}
+            />
+            <DashboardSelect
               value={filters.forwardTenor}
               onValueChange={(value) =>
                 setFilters({
                   forwardTenor: value as typeof filters.forwardTenor,
                 })
               }
-            >
-              <SelectTrigger size="sm" className="w-[96px] rounded-md">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="6">+6M</SelectItem>
-                <SelectItem value="12">+12M</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select
+              className="w-[96px] rounded-md"
+              options={[...forwardTenorOptions]}
+            />
+            <DashboardSelect
               value={filters.forwardMode}
               onValueChange={(value) =>
                 setFilters({ forwardMode: value as typeof filters.forwardMode })
               }
-            >
-              <SelectTrigger size="sm" className="w-[120px] rounded-md">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="absolute">Absolute</SelectItem>
-                <SelectItem value="gap">Gap to spot</SelectItem>
-              </SelectContent>
-            </Select>
+              className="w-[120px] rounded-md"
+              options={[...forwardModeOptions]}
+            />
           </>
         ) : null}
 
         {filters.tab === "heatmap" ? (
           <>
-            <Select
+            <DashboardSelect
               value={filters.heatmapMode}
               onValueChange={(value) =>
                 setFilters({ heatmapMode: value as typeof filters.heatmapMode })
               }
-            >
-              <SelectTrigger size="sm" className="w-[132px] rounded-md">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="price">Price</SelectItem>
-                <SelectItem value="normalized">Indexed to M1</SelectItem>
-                <SelectItem value="spread">Spread to M1</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select
+              className="w-[132px] rounded-md"
+              options={[...heatmapModeOptions]}
+            />
+            <DashboardSelect
               value={filters.heatmapRange}
               onValueChange={(value) =>
                 setFilters({ heatmapRange: value as typeof filters.heatmapRange })
               }
-            >
-              <SelectTrigger size="sm" className="w-[96px] rounded-md">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="6">6M</SelectItem>
-                <SelectItem value="12">12M</SelectItem>
-                <SelectItem value="24">24M</SelectItem>
-              </SelectContent>
-            </Select>
+              className="w-[96px] rounded-md"
+              options={[...heatmapRangeOptions]}
+            />
           </>
         ) : null}
       </div>

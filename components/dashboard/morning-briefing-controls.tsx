@@ -9,13 +9,7 @@ import {
 } from "nuqs"
 
 import { Button } from "@/components/ui/button"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { DashboardSelect } from "@/components/dashboard/dashboard-select"
 import { Switch } from "@/components/ui/switch"
 
 export function MorningBriefingControls({
@@ -65,36 +59,24 @@ export function MorningBriefingControls({
       >
         Latest
       </Button>
-      <Select
+      <DashboardSelect
         value={String(filters.lookback)}
         onValueChange={(value) => setFilters({ lookback: Number(value) })}
-      >
-        <SelectTrigger size="sm" className="w-[116px] rounded-md">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {[1, 3, 5, 10].map((years) => (
-            <SelectItem key={years} value={String(years)}>
-              {years}Y pctile
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <Select
+        className="w-[116px] rounded-md"
+        options={[1, 3, 5, 10].map((years) => ({
+          label: `${years}Y pctile`,
+          value: String(years),
+        }))}
+      />
+      <DashboardSelect
         value={String(filters.years)}
         onValueChange={(value) => setFilters({ years: Number(value) })}
-      >
-        <SelectTrigger size="sm" className="w-[96px] rounded-md">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {[1, 3, 5].map((years) => (
-            <SelectItem key={years} value={String(years)}>
-              {years}Y chart
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        className="w-[96px] rounded-md"
+        options={[1, 3, 5].map((years) => ({
+          label: `${years}Y chart`,
+          value: String(years),
+        }))}
+      />
       <label className="flex h-8 items-center gap-2 rounded-md border border-input bg-input/30 px-3 text-xs text-muted-foreground">
         <Switch
           size="sm"

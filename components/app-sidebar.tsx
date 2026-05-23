@@ -3,61 +3,18 @@
 import * as React from "react"
 
 import { NavMain } from "@/components/nav-main"
-import { NavProjects } from "@/components/nav-projects"
-import { NavUser } from "@/components/nav-user"
-import { TeamSwitcher } from "@/components/team-switcher"
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
 import {
-  BookOpenIcon,
-  CommandIcon,
-  GearIcon,
   ChartLineUpIcon,
-  ChartPieSliceIcon,
   ChartScatterIcon,
-  DatabaseIcon,
   GaugeIcon,
-  LightningIcon,
-  RowsIcon,
-  WaveformIcon,
 } from "@phosphor-icons/react"
 
 const data = {
-  user: {
-    name: "Market Ops",
-    email: "ops@commodities.app",
-  },
-  teams: [
-    {
-      name: "Commodities Desk",
-      logo: (
-        <RowsIcon
-        />
-      ),
-      plan: "Global",
-    },
-    {
-      name: "Metals Team",
-      logo: (
-        <WaveformIcon
-        />
-      ),
-      plan: "London",
-    },
-    {
-      name: "Energy Team",
-      logo: (
-        <CommandIcon
-        />
-      ),
-      plan: "Houston",
-    },
-  ],
   navMain: [
     {
       title: "Overview",
